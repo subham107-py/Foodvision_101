@@ -1,194 +1,107 @@
-# FoodVision 101    Model Url:[🔗](https://foodvision101byrai.streamlit.app/)
+# FoodVision 101
 
-FoodVision 101 is a Streamlit computer-vision app that identifies food from an uploaded image. It uses a fine-tuned model trained for the 101 classes in the Food-101 dataset and returns the five most likely dishes with confidence scores.
+[**Open GitHub Pages**](https://subham107-py.github.io/Foodvision_101/) · [**Open Streamlit**](https://foodvision101byrai.streamlit.app/)
 
-## Features
+FoodVision 101 identifies a dish from a photo. Choose one of four models to see its five most likely matches across 101 food categories, ranked by confidence.
 
-- Upload JPG, JPEG, or PNG food images
-- Predict across all 101 Food-101 categories
-- Display the top five predictions and confidence scores
-- Run inference on CUDA when a compatible GPU is available, otherwise use CPU
-- Use ImageNet-compatible preprocessing from the Like EfficientNet-B4 weights
-- Show inference time for each prediction
+## Choose a version
 
+| Version | Where your photo is processed | What to expect |
+| --- | --- | --- |
+| [GitHub Pages](https://subham107-py.github.io/Foodvision_101/) | On your device using ONNX Runtime Web | Your photo stays in the browser. The first prediction downloads the selected model, which can be several hundred MB. |
+| [Streamlit](https://foodvision101byrai.streamlit.app/) | On the Streamlit server using PyTorch | Your browser uploads the photo to the server. The server runs the model on CUDA when available or on CPU otherwise. |
 
+## Try a prediction
 
+1. Open either version and choose a model.
+2. Drop a JPG, JPEG or PNG into the upload area, or select **Browse files**. Use a well-lit photo with one dish in the center.
+3. Review the five predictions that appear automatically. Switch models to compare results for the same photo.
 
+A confidence score shows how strongly the model favors a label. Even if the dish is outside Food-101, the model will still suggest five matches.
 
-## Food Classes
+## Models
+
+| Architecture | Training approach | Checkpoint in `models/` |
+| --- | --- | --- |
+| ConvNeXt Tiny | Full fine-tuning | `food101_model_convnexttiny_fullfinetune.pth` |
+| ConvNeXt Tiny | Frozen backbone | `food101_model_convnexttiny_basefreeze.pth` |
+| ConvNeXt Base | Frozen backbone | `food101_model_convnextbase_base_freeze.pth` |
+| EfficientNet-B4 | Fine-tuning | `food101_model.pth` |
+
+Both versions use the [model catalog](models/model_catalog.json) and the same [ordered class labels](data/food-101/meta/classes.txt). Each model has its own resize, crop and normalization settings. Browser and Python image resizing can produce slightly different scores.
+
+<details>
+<summary>View all 101 food categories</summary>
 
 Apple pie, Baby back ribs, Baklava, Beef carpaccio, Beef tartare, Beet salad, Beignets, Bibimbap, Bread pudding, Breakfast burrito, Bruschetta, Caesar salad, Cannoli, Caprese salad, Carrot cake, Ceviche, Cheesecake, Cheese plate, Chicken curry, Chicken quesadilla, Chicken wings, Chocolate cake, Chocolate mousse, Churros, Clam chowder, Club sandwich, Crab cakes, Creme brulee, Croque madame, Cup cakes, Deviled eggs, Donuts, Dumplings, Edamame, Eggs benedict, Escargots, Falafel, Filet mignon, Fish and chips, Foie gras, French fries, French onion soup, French toast, Fried calamari, Fried rice, Frozen yogurt, Garlic bread, Gnocchi, Greek salad, Grilled cheese sandwich, Grilled salmon, Guacamole, Gyoza, Hamburger, Hot and sour soup, Hot dog, Huevos rancheros, Hummus, Ice cream, Lasagna, Lobster bisque, Lobster roll sandwich, Macaroni and cheese, Macarons, Miso soup, Mussels, Nachos, Omelette, Onion rings, Oysters, Pad thai, Paella, Pancakes, Panna cotta, Peking duck, Pho, Pizza, Pork chop, Poutine, Prime rib, Pulled pork sandwich, Ramen, Ravioli, Red velvet cake, Risotto, Samosa, Sashimi, Scallops, Seaweed salad, Shrimp and grits, Spaghetti bolognese, Spaghetti carbonara, Spring rolls, Steak, Strawberry shortcake, Sushi, Tacos, Takoyaki, Tiramisu, Tuna tartare, Waffles.
 
-## Demo flow
+</details>
 
-1. Start the Streamlit app.
-2. Upload a clear food image.
-3. Select **Identify this dish**.
-4. Review the best match and the next four predictions.
+## Run Streamlit locally
 
-## Tech stack
+Use Python 3.11, Git and Git LFS. The trained checkpoints and class labels are enough for prediction. You can skip downloading the full Food-101 image dataset.
 
-- Python
-- Streamlit
-- PyTorch
-- Torchvision
-- Pillow
-- EfficientNet-B4
-- Food-101 dataset
-
-## Project structure
-
-```text
-Foodvision/
-├── app.py                    # Streamlit user interface and inference flow
-├── effnet_model.py           # Model factory, transforms, and Food-101 classes
-├── predict.py                # Top-five prediction helper
-├── food101.ipynb             # Notebook used for model experimentation/training
-├── models/
-│   ├── app.py                # Additional model-related app file
-│   └── food101_model.pth     # Fine-tuned model checkpoint
-├── data/
-│   └── food-101/             # Food-101 images and metadata
-└── Sample_Images/            # Sample images for testing
+```bash
+git lfs install
+git clone https://github.com/subham107-py/Foodvision_101.git
+cd Foodvision_101
+git lfs pull
 ```
 
-## Requirements
-
-- Python 3.10 or newer is recommended
-- A CPU can run the app, but inference will be slower
-- A CUDA-enabled PyTorch installation is recommended for GPU inference
-- Internet access may be required on the first run to download missing Torchvision assets or dataset files
-
-## Installation
-
-Create and activate a virtual environment from the repository root:
+If you already cloned the repository, run `git lfs pull` from its root. Then follow the commands for your system.
 
 ### Windows PowerShell
 
 ```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\Activate.ps1
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-### macOS/Linux
+### macOS or Linux
 
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m streamlit run app.py
 ```
 
-Install the dependencies:
+Open the URL printed in your terminal, usually [localhost:8501](http://localhost:8501). These commands use the virtual environment directly, so PowerShell activation is optional.
 
-```bash
-python -m pip install --upgrade pip
-python -m pip install streamlit torch torchvision pillow
-```
+## How GitHub Pages works
 
-For GPU support, install the PyTorch and Torchvision builds that match your CUDA version using the official PyTorch installation selector before launching the app.
+Edit [studio.html](studio.html) to change the browser interface. The repository’s [index.html](index.html) redirects to the template. Opening either source file locally skips the model build.
 
-## Run the app
+The [Pages workflow](.github/workflows/pages.yml) runs on relevant changes to `main` or when started manually in GitHub Actions. It converts the available PyTorch checkpoints to ONNX, compares each export against PyTorch on a test input, and inserts the model catalog into the HTML. It publishes that generated page as both `index.html` and `studio.html` alongside the ONNX files.
 
-Run this command from the repository root so the relative model and dataset paths resolve correctly:
+The browser runs predictions independently of Streamlit. Edit [app.py](app.py) for the Python interface. See [food101notebook.ipynb](food101notebook.ipynb) for training experiments.
 
-```bash
-streamlit run app.py
-```
+## Add a model
 
-Streamlit will print a local URL, usually:
-
-```text
-http://localhost:8501
-```
-
-Open that URL in a browser, upload a food image, and run the prediction.
-
-## Model details
-
-The model picker reads entries from `models/model_catalog.json`. A catalog entry appears in the website when its checkpoint exists and its architecture is supported by the app. Checkpoint paths are relative to the repository root.
-
-Supported architecture values are `EfficientNet-B4` (also accepts the existing `Effnetb4` spelling), `ConvNeXt Tiny`, and `ConvNeXt Base`. To register another model architecture, add its model factory and pretrained transforms to the `ARCHITECTURES` and `WEIGHTS` dictionaries in `app.py`.
-
-Example entry:
+Place the checkpoint in `models/` and add an entry to [model_catalog.json](models/model_catalog.json). For example, a new EfficientNet-B4 checkpoint could use this entry.
 
 ```json
 {
   "id": "my-model",
   "name": "My Food Model",
-  "description": "A short description of the model.",
+  "description": "EfficientNet-B4 fine-tuned on Food-101.",
   "architecture": "EfficientNet-B4",
   "checkpoint": "models/my_food_model.pth",
   "classes": null
 }
 ```
 
-Set `classes` to `null` to use the Food-101 labels from `data/food-101/meta/classes.txt`, or provide an ordered list of class names matching the checkpoint's output order. The model is switched to evaluation mode before inference. Input images are converted to RGB and processed with the transforms associated with the selected architecture's pretrained weights.
-
-The returned result is a dictionary containing the five highest-probability Food-101 classes, ordered from most likely to least likely.
-
-## Supported classes
-
-The classifier recognizes the 101 Food-101 categories, including examples such as:
-
-- Apple pie
-- Bibimbap
-- Caesar salad
-- Cheesecake
-- French fries
-- Hamburger
-- Pizza
-- Sushi
-- Tacos
-- Waffles
-
-The complete class list is read from the Food-101 dataset through Torchvision.
+Use `null` for the standard Food-101 labels or provide a list in the model’s output order. Supported architecture names are `ConvNeXt Tiny`, `ConvNeXt Base` and `EfficientNet-B4`. Both versions also accept `Effnetb4`. To support a new architecture, register its model factory and transforms in both `app.py` and the Pages workflow.
 
 ## Troubleshooting
 
-### `ModuleNotFoundError`
+| Problem | What to check |
+| --- | --- |
+| A model is missing | Run `git lfs pull` and check that the checkpoint path and architecture match the catalog. For Pages, check the latest [workflow run](https://github.com/subham107-py/Foodvision_101/actions/workflows/pages.yml). |
+| Python reports a missing module | Install [requirements.txt](requirements.txt) with the same virtual environment used to run Streamlit. |
+| The browser runs out of memory | Try EfficientNet-B4 or use the hosted Streamlit version to run inference on the server. |
+| Class labels are missing | Restore `data/food-101/meta/classes.txt` from the repository. |
 
-Make sure the virtual environment is active and install the dependencies again:
+## Dataset and limitations
 
-```bash
-python -m pip install streamlit torch torchvision pillow
-```
-
-### Model checkpoint not found
-
-Start Streamlit from the repository root and confirm that this file exists:
-
-```text
-models/food101_model.pth
-```
-
-### Food-101 files are missing
-
-The project expects the dataset under:
-
-```text
-data/food-101/
-```
-
-Torchvision may attempt to download missing Food-101 files when `model.py` is imported. Ensure the machine has internet access for the first setup.
-
-### Predictions are slow
-
-CPU inference is supported but slower. Install a CUDA-compatible PyTorch build and use a supported NVIDIA GPU to enable the CUDA execution path.
-
-### PowerShell does not allow activation
-
-Run PowerShell with an appropriate execution policy for your user account, then activate the environment again:
-
-```powershell
-Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
-.\.venv\Scripts\Activate.ps1
-```
-
-## Limitations
-
-- Predictions are limited to the 101 Food-101 classes.
-- Results depend on image quality, framing, lighting, and how closely the image matches the training data.
-- The model should be treated as an image-classification demo, not as a nutritional, medical, or dietary advisory tool.
-
-## License and dataset attribution
-
-The Food-101 dataset has its own license and usage terms. Review `data/food-101/license_agreement.txt` and `data/food-101/README.txt` before redistributing the dataset or publishing derived assets.
+The models use the [Food-101 dataset](https://data.vision.ee.ethz.ch/cvl/datasets_extra/food-101/). Review the [dataset license agreement](data/food-101/license_agreement.txt) before redistributing images. FoodVision predicts dish names only. It cannot verify ingredients, allergens or nutritional content.
