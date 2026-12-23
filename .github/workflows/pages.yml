@@ -2,7 +2,7 @@ name: Publish FoodVision HTML
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'studio.html', 'demos.html', 'models/**', 'data/food-101/meta/classes.txt', '.github/workflows/pages.yml']
+    paths: ['index.html', 'studio.html', 'models/**', 'data/food-101/meta/classes.txt', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -81,7 +81,6 @@ jobs:
           html = html.replace('/*CATALOG*/ []',json.dumps(catalog).replace('<',r'\u003c'))
           for name in ['index.html','studio.html']:
               (out/name).write_text(html)
-      - run: cp demos.html public/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
