@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FoodVision | Model Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7f2;color:#18231e;font:14px system-ui,sans-serif}
+iframe{width:100%;height:calc(100dvh - 42px);border:none;display:block}
+nav{height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 15px;background:#14211c;color:white;font-size:12px}
+a{color:#c4ef4d}main{max-width:835px;margin:auto}
+.hero {
+            position: relative; overflow: hidden; min-height: 266px; box-sizing: border-box;
+            padding: 18px 38px 28px; margin: 0 0 22px; border-radius: 0 0 17px 17px;
+            background: #14211c; color: #f6f8f4;
+        }
+        .hero-eyebrow { position: relative; z-index: 1; color: #c4ef4d; font: 500 10px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; }
+        .hero-title { position: relative; z-index: 1; max-width: 440px; margin: 26px 0 8px; color: #f6f8f4; font-size: clamp(42px, 6vw, 62px); font-weight: 760; letter-spacing: -.065em; line-height: .99; }
+        .hero-copy { position: relative; z-index: 1; max-width: 400px; margin: 0; color: #c1cac3; font-size: 13px; line-height: 1.6; }
+        .hero-number { position: absolute; right: 22px; bottom: -47px; color: #24362a; font-size: clamp(130px, 21vw, 190px); font-weight: 850; letter-spacing: -.09em; line-height: 1; user-select: none; }
+        .status-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 26px; }
+        .status-chip { display: inline-flex; align-items: center; gap: 5px; min-height: 29px; padding: 0 11px; border: 1px solid #e0e7de; border-radius: 999px; background: #fbfcf9; color: #718079; font-size: 10px; }
+        .status-chip strong { color: #27352d; font-weight: 600; }
+        .status-dot { width: 6px; height: 6px; border-radius: 50%; background: #63a57c; }
+        .section-label { margin: 0 0 10px; color: #66756c; font: 500 10px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .035em; }
+        .section-title { margin: 0 0 10px; color: #19251e; font-size: 25px; font-weight: 580; letter-spacing: -.035em; line-height: 1.2; }
+        .section-copy { margin: 0 0 16px; color: #718078; font-size: 12px; line-height: 1.5; }
+        .empty-card {
+            display: flex; min-height: 174px; box-sizing: border-box; flex-direction: column;
+            align-items: center; justify-content: center; text-align: center;
+            color: #718078; font-size: 12px; line-height: 1.6;
+        }
+        .empty-sparkle { margin-bottom: 12px; color: #748679; font-size: 24px; }
+        .empty-title { color: #43534a; font-size: 12px; font-weight: 600; }
+        .empty-copy { color: #859189; }
+        .prediction-card {
+            padding: 18px 18px 13px; border: 1px solid #e0e7de;
+            border-radius: 14px; background: #fafbf8;
+        }
+        .prediction-heading { margin-bottom: 14px; color: #24342b; font-size: 13px; font-weight: 650; }
+        .prediction-row { margin: 12px 0; }
+        .prediction-meta { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; color: #3c4c42; font-size: 11px; }
+        .prediction-score { color: #66766c; font-variant-numeric: tabular-nums; }
+        .prediction-track { height: 5px; overflow: hidden; border-radius: 99px; background: #e7ece4; }
+        .prediction-fill { height: 100%; border-radius: inherit; background: #80aa57; }
+        
+[hidden]{display:none!important}
+select,button,.empty-card{background:#fafbf8;border:1px solid #dce4db;border-radius:12px;padding:12px}
+select{width:100%;color:inherit;font:inherit}button,select{cursor:pointer}
+#drop{width:100%;border:1px dashed #aabbab;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+#drop strong{background:#c7ef59;border-radius:9px;padding:10px}
+#drop:hover,#drop.active{background:#eaf5d7}
+#photo{width:100%;max-height:300px;object-fit:contain;border-radius:12px}
+.grid{display:grid;grid-template-columns:1fr 1.18fr;gap:34px;margin-bottom:36px}
+#clear{margin-top:8px}#desc{margin:8px 0 14px}
+@media(max-width:870px){main{padding:0 16px}.hero{margin:0 -16px 20px;padding:20px;min-height:245px}}
+@media(max-width:640px){.grid{grid-template-columns:1fr;gap:24px}.hero-number{bottom:-25px}.hero-copy{max-width:270px}}
+</style></head><body>
+<nav id="bar"><b>FoodVision 101</b><a href="https://foodvision101byrai.streamlit.app/" target="_blank" rel="noopener">Open in Streamlit ↗</a></nav>
+<div id="host"></div>
+<main hidden id="studio">
+<section class="hero">
+        <div class="hero-eyebrow">Computer vision&nbsp; / &nbsp;Food recognition</div>
+        <h1 class="hero-title">What’s on the<br>plate?</h1>
+        <p class="hero-copy">Drop in a food photo and let FoodVision identify it across 101 familiar dishes.</p>
+        <div class="hero-number" aria-hidden="true">101</div>
+    </section>
+<select id="picker" aria-label="Choose a model"></select><p id="desc" class="section-copy"></p>
+<div class="status-row"><span class="status-chip" id="arch"></span><span class="status-chip">Runtime <strong>Browser · CPU</strong></span><span class="status-chip" id="count"></span></div>
+<div class="grid"><section><div class="section-label">01 / ADD AN IMAGE</div><h2 class="section-title">Show us your meal.</h2>
+<p class="section-copy">Choose a JPG or PNG up to 200 MB. Your photo stays on this device.</p>
+<input hidden id="file" type="file" accept="image/jpeg,image/png">
+<button id="drop">Drop a food photo here <strong>Browse files</strong></button>
+<div class="section-label">IMAGE PREVIEW</div><div class="empty-card" id="placeholder"><div class="empty-sparkle">⌁</div>Your preview will appear here</div>
+<img hidden id="photo" alt="Selected food"><button hidden id="clear">Remove photo</button></section>
+<section><div class="section-label">02 / RESULTS</div><div id="results" aria-live="polite"></div></section></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.js"></script><script>
+const models = /*CATALOG*/ [];
+const $=id=>document.getElementById(id);
+if(!models.length){
+ const frame=document.createElement('iframe');
+ frame.title="FoodVision 101 model studio";
+ frame.src="https://foodvision101byrai.streamlit.app/?embed=true";
+ $('host').append(frame);
+}else{
+ $('bar').hidden=true;$('studio').hidden=false;
+ start();
+}
+
+function topFive(logits,labels){
+ if(logits.length<labels.length||!logits.every(Number.isFinite))throw Error('Invalid model output');
+ const max=Math.max(...logits),exp=Array.from(logits,x=>Math.exp(x-max)),sum=exp.reduce((a,b)=>a+b);
+ return labels.map((label,i)=>[label,exp[i]/sum]).sort((a,b)=>b[1]-a[1]).slice(0,5);
+}
+function preprocess(img,m){
+ const w=img.naturalWidth,h=img.naturalHeight,n=m.crop,r=m.resize/Math.min(w,h);
+ const W=Math.floor(w*r),H=Math.floor(h*r);
+ const center=x=>Math.floor(x/2)+(x%4===3?1:0);
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=n;
+ const ctx=canvas.getContext('2d',{alpha:false});
+ ctx.imageSmoothingQuality='high';
+ ctx.drawImage(img,-center(W-n),-center(H-n),W,H);
+ const pixels=ctx.getImageData(0,0,n,n).data;
+ const data=new Float32Array(3*n*n);
+ for(let c=0;c<3;c++)for(let i=0;i<n*n;i++)
+ data[c*n*n+i]=(pixels[i*4+c]/255-m.mean[c])/m.std[c];
+ return new ort.Tensor('float32',data,[1,3,n,n]);
+}
+function start(){
+ const picker=$('picker'),file=$('file'),photo=$('photo'),drop=$('drop'),out=$('results');
+ models.forEach(m=>picker.add(new Option(m.name)));
+ let version=0,session,current,queue=Promise.resolve();
+ function message(s){out.className='empty-card';out.textContent=s}
+ function render(rows){
+ out.className='prediction-card';out.innerHTML='<div class="prediction-heading">Top five predictions</div>';
+ rows.forEach(([name,score],i)=>{
+ const row=document.createElement('div');row.className='prediction-row';
+ row.innerHTML='<div class="prediction-meta"><b></b><span class="prediction-score"></span></div><div class="prediction-track"><div class="prediction-fill"></div></div>';
+ row.querySelector('b').textContent='0'+(i+1)+'  '+name.replaceAll('_',' ').replace(/\b\w/g,x=>x.toUpperCase());
+ row.querySelector('span').textContent=row.querySelector('.prediction-fill').style.width=(score*100).toFixed(1)+'%';
+ out.append(row);
+ });
+ }
+ function update(){
+ const m=models[picker.selectedIndex],v=++version;
+ $('desc').textContent=m.description;$('arch').textContent=m.architecture;$('count').textContent=m.classes.length+' classes';
+ if(photo.hidden)return message('Waiting for a plate · Your top five predictions will appear here.');
+ message('Preparing your prediction…');
+ queue=queue.then(async()=>{
+ if(v!==version)return;
+ if(!window.ort)throw Error('Could not load ONNX Runtime. Check your connection and refresh.');
+ ort.env.wasm.numThreads=1;
+ if(current!==m){
+ if(session)await session.release();
+ current=session=null;
+ message('Loading '+m.name+' ('+m.mb+' MB)…');
+ session=await ort.InferenceSession.create(m.url,{executionProviders:['wasm']});current=m;
+ }
+ if(v!==version)return;
+ message('Identifying your dish…');
+ const result=await session.run({image:preprocess(photo,m)});
+ if(v===version)render(topFive(result.logits.data,m.classes));
+ }).catch(e=>{if(v===version)message('Prediction failed. '+e.message)});
+ }
+ function reset(){
+ version++;if(photo.src)URL.revokeObjectURL(photo.src);photo.removeAttribute('src');
+ photo.hidden=$('clear').hidden=true;$('placeholder').hidden=false;file.value='';update();
+ }
+ async function choose(f){
+ if(!f)return;reset();
+ if(!['image/jpeg','image/png'].includes(f.type)||f.size>200*1024*1024)return message('Choose a JPG or PNG up to 200 MB.');
+ const url=URL.createObjectURL(f);photo.src=url;
+ try{await photo.decode();if(photo.src!==url)return;
+ photo.hidden=$('clear').hidden=false;$('placeholder').hidden=true;update()}
+ catch{if(photo.src===url){reset();message('Could not read this image. Try another photo.')}}
+ }
+ drop.onclick=()=>file.click();file.onchange=()=>choose(file.files[0]);
+ drop.ondragover=e=>{e.preventDefault();drop.classList.add('active')};
+ drop.ondragleave=()=>drop.classList.remove('active');
+ drop.ondrop=e=>{e.preventDefault();drop.ondragleave();choose(e.dataTransfer.files[0])};
+ $('clear').onclick=reset;picker.onchange=update;update();
+}
+</script></body></html>
