@@ -3,9 +3,7 @@
 <title>FoodVision | Model Studio</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7f2;color:#18231e;font:14px system-ui,sans-serif}
-iframe{width:100%;height:calc(100dvh - 42px);border:none;display:block}
-nav{height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 15px;background:#14211c;color:white;font-size:12px}
-a{color:#c4ef4d}main{max-width:835px;margin:auto}
+main{max-width:835px;margin:auto}
 .hero {
             position: relative; overflow: hidden; min-height: 266px; box-sizing: border-box;
             padding: 18px 38px 28px; margin: 0 0 22px; border-radius: 0 0 17px 17px;
@@ -53,9 +51,7 @@ select{width:100%;color:inherit;font:inherit}button,select{cursor:pointer}
 @media(max-width:870px){main{padding:0 16px}.hero{margin:0 -16px 20px;padding:20px;min-height:245px}}
 @media(max-width:640px){.grid{grid-template-columns:1fr;gap:24px}.hero-number{bottom:-25px}.hero-copy{max-width:270px}}
 </style></head><body>
-<nav id="bar"><b>FoodVision 101</b><a href="https://foodvision101byrai.streamlit.app/" target="_blank" rel="noopener">Open in Streamlit ↗</a></nav>
-<div id="host"></div>
-<main hidden id="studio">
+<main id="studio">
 <section class="hero">
         <div class="hero-eyebrow">Computer vision&nbsp; / &nbsp;Food recognition</div>
         <h1 class="hero-title">What’s on the<br>plate?</h1>
@@ -75,16 +71,7 @@ select{width:100%;color:inherit;font:inherit}button,select{cursor:pointer}
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.js"></script><script>
 const models = /*CATALOG*/ [];
 const $=id=>document.getElementById(id);
-if(!models.length){
- const frame=document.createElement('iframe');
- frame.title="FoodVision 101 model studio";
- frame.src="https://foodvision101byrai.streamlit.app/?embed=true";
- $('host').append(frame);
-}else{
- $('bar').hidden=true;$('studio').hidden=false;
- start();
-}
-
+start();
 function topFive(logits,labels){
  if(logits.length<labels.length||!logits.every(Number.isFinite))throw Error('Invalid model output');
  const max=Math.max(...logits),exp=Array.from(logits,x=>Math.exp(x-max)),sum=exp.reduce((a,b)=>a+b);
@@ -92,7 +79,7 @@ function topFive(logits,labels){
 }
 function preprocess(img,m){
  const w=img.naturalWidth,h=img.naturalHeight,n=m.crop,r=m.resize/Math.min(w,h);
- const W=Math.floor(w*r),H=Math.floor(h*r);
+ const W=w<=h?m.resize:Math.floor(w*r),H=h<=w?m.resize:Math.floor(h*r);
  const center=x=>Math.floor(x/2)+(x%4===3?1:0);
  const canvas=document.createElement('canvas');canvas.width=canvas.height=n;
  const ctx=canvas.getContext('2d',{alpha:false});
